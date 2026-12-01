@@ -17,6 +17,8 @@ Covers section 19.
 
 ### 19.2 Screens
 
+> **Superseded for UX detail by the [user-flow specification](../user-flows/README.md) (v1.0).** That spec defines the final navigation (Home · Compare · Rewards · Insights + a "You" menu holding My Cards and Settings), the screen inventory S01–S32 / A01–A11, the UI labels, and every state. Route changes: the user's cards are at `/cards/mine`, and `/cards` + `/cards/[slug]` are the public catalogue. The summaries below remain as the architecture-level view.
+
 #### 1. Home / Intelligence Dashboard (`/home`)
 
 | Aspect | Detail |

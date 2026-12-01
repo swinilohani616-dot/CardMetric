@@ -62,7 +62,7 @@ CREATE DOMAIN fraction   AS NUMERIC(7,6);    -- 0.000000 .. 9.999999, e.g. GST 0
 | D. Merchants and offers | `spend_categories`, `mcc_codes`, `merchants`, `merchant_aliases`, `merchant_channels`, `merchant_mcc_evidence`, `merchant_offers`, `offer_conditions`, `offer_compatibility` |
 | E. Optimization | `purchase_scenarios`, `purchase_results`, `calculation_traces` |
 | F. Verification | `user_cards`, `user_transactions`, `transaction_adjustments`, `reward_predictions`, `actual_rewards`, `statement_reward_summaries`, `reward_reconciliations` |
-| G. Personalisation | `spend_profiles`, `portfolio_snapshots`, `advisor_runs`, `card_recommendations` |
+| G. Personalisation | `spend_profiles`, `portfolio_snapshots`, `advisor_runs`, `card_recommendations`, `user_feedback` |
 | H. Admin, AI, audit | `admin_users`, `extraction_jobs`, `extraction_candidates`, `audit_logs` |
 | I. Jobs | Managed by the queue library (for example Procrastinate's own tables). Not hand-designed |
 
@@ -167,6 +167,8 @@ Purpose: **the unit of versioning.** A complete snapshot of one card variant's e
 | change_reason | TEXT | CHECK IN ('INITIAL','ISSUER_CHANGE','CORRECTION','PROMOTION_WINDOW') |
 | change_summary | TEXT | Human summary of what changed |
 | points_expiry_months | INT | NULL = no expiry |
+| eligibility_summary | TEXT | NULL. The issuer's *published* eligibility criteria (e.g. age, income), shown on card pages and advisor suggestions. **We never assess a user's eligibility** |
+| eligibility_citation_id | UUID | FK → source_citations NULL. Required at publish when `eligibility_summary` is set |
 | verification_confidence | TEXT | CHECK IN ('HIGH','MEDIUM','LOW') |
 | rules_schema_version | SMALLINT | NOT NULL. Version of the rule DSL |
 | content_hash | CHAR(64) | SHA-256 of the canonical JSON of the version plus all children. Set at approval |
@@ -588,7 +590,8 @@ Index `(transaction_id, created_at DESC)`, `(user_id, status)`.
 - `spend_profiles`: PK `(user_id, category_id)`, `monthly_amount inr`, `updated_at`.
 - `portfolio_snapshots`: `id`, `user_id`, `period_start`, `period_end`, `data_sufficiency` ('LOW','MEDIUM','HIGH'), `metrics JSONB`, `engine_version`, `generated_at`.
 - `advisor_runs`: `id`, `user_id`, `run_at`, `spend_basis JSONB`, `outcome` ('NO_CHANGE','RECOMMENDED','INSUFFICIENT_DATA'), `engine_version`.
-- `card_recommendations`: `id`, `user_id`, `advisor_run_id`, `rec_type` ('ADD_CARD','NO_CHANGE'), `candidate_card_product_id NULL`, `incremental_rewards inr`, `rewards_lost inr`, `annual_fee_net inr`, `net_benefit inr`, `confidence`, `breakdown JSONB`, `official_apply_url`, `official_terms_url`, `status` ('NEW','SEEN','DISMISSED','ACTED'), `cooldown_until DATE`, `created_at`. Partial UNIQUE `(user_id) WHERE rec_type='ADD_CARD' AND status IN ('NEW','SEEN')`. This enforces at most one active add-card recommendation.
+- `card_recommendations`: `id`, `user_id`, `advisor_run_id`, `rec_type` ('ADD_CARD','NO_CHANGE'), `candidate_card_product_id NULL`, `incremental_rewards inr`, `rewards_lost inr`, `annual_fee_net inr`, `net_benefit inr`, `confidence`, `breakdown JSONB`, `official_apply_url`, `official_terms_url`, `status` ('NEW','SEEN','SAVED','DISMISSED','ACTED'), `dismiss_reason TEXT NULL`, `cooldown_until DATE`, `created_at`. Partial UNIQUE `(user_id) WHERE rec_type='ADD_CARD' AND status IN ('NEW','SEEN','SAVED')`. This enforces at most one active add-card recommendation.
+- `user_feedback`: `id`, `user_id NULL` (ON DELETE SET NULL; anonymous requests allowed), `feedback_type` ('CARD_REQUEST','CARD_INFO_ISSUE','ADVISOR_DATA_ISSUE','OTHER'), `card_product_id NULL`, `requested_card_name TEXT NULL`, `message TEXT NULL` (≤ 1,000 chars, card-number check), `status` ('NEW','IN_REVIEW','RESOLVED'), `resolution_note`, `resolved_by` (admin), `created_at`. Feeds the admin feedback queue (user-flow spec W11). Contains no financial data.
 
 ### 9.11 H. Admin, AI and audit
 

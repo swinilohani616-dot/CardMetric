@@ -280,7 +280,7 @@ Details in [13-frontend.md](13-frontend.md).
 |---|---|
 | Responsibility | Describe the user's existing card strategy against their spending: category mix, card usage, coverage quality, overlaps, gaps |
 | Inputs | Recorded transactions (last 3–12 months), declared spend profile, the user's cards' current rule sets, the catalogue's best rates per category |
-| Outputs | `PortfolioSnapshot` (category spend, effective return rate per category with the best card held, best achievable from catalogue, gap in ₹/year, overlaps, data sufficiency) |
+| Outputs | `PortfolioSnapshot` (category spend, effective return rate per category with the best card held, best achievable from catalogue, gap in ₹/year, overlaps, data sufficiency) and **missed benefits on held cards**: each recorded purchase re-evaluated with the user's *other* held cards under the rules valid on its date, summed where another held card would have returned more |
 | Internal logic | Deterministic aggregation. Coverage = engine-evaluated return for a representative transaction in each category with each held card. The LLM may narrate under the numeric guard (Phase 4) |
 | Data stored | `portfolio_snapshots`, `spend_profiles` |
 | Failure cases | Too few transactions → a snapshot with `data_sufficiency = LOW` and a prompt to fill in the spend profile, without strong conclusions |

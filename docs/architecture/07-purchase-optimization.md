@@ -238,6 +238,8 @@ def compatible_offer_sets(offers, ctx) -> list[frozenset]:
 | R2 Highest expected reward value | cashback + merchant balance + posted offer benefit + points value, descending | higher confidence → higher worst-case reward value → card slug |
 | R3 Lowest effective purchase cost | `effective_cost` ascending | higher confidence → lower worst-case effective cost → lower payable → card slug |
 
+UI labels (user-flow spec [§4.3](../user-flows/01-information-architecture.md)): R1 = **Best immediate price**, R2 = **Highest reward value**, R3 = **Lowest estimated effective cost** (the default tab).
+
 **Fairness rules**
 1. The same valuation profile, unknown policy, rule-knowledge time and date apply to every option.
 2. Only `ELIGIBLE` and `UNCERTAIN` options are ranked. `INELIGIBLE`/`UNSUPPORTED` options are listed under the rankings with their reason. **No card the user selected is ever hidden.**

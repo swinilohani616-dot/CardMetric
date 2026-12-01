@@ -79,7 +79,8 @@ Sign-up, sign-in, OTP and Google sign-in are handled by the identity provider's 
 | Verification | GET | `/verification/queue` | Awaiting, overdue, needs-input items |
 | Portfolio | GET | `/portfolio/insights?months=6` | Latest snapshot (computes on demand if stale) |
 | Advisor | GET | `/advisor/recommendations` | Inbox |
-| | POST | `/advisor/recommendations/{id}/feedback` | `SEEN` / `DISMISSED` / `ACTED` + reason |
+| | POST | `/advisor/recommendations/{id}/feedback` | `SEEN` / `SAVED` / `DISMISSED` / `ACTED` + reason |
+| Feedback | POST | `/feedback` | Card request, card-info issue or advisor data issue (also available to anonymous users for card requests, rate-limited) |
 
 ### 12.5 Administrator endpoints (`/api/v1/admin/...`)
 

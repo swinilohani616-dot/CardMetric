@@ -27,6 +27,7 @@
 | 22 | Development Roadmap | [16-roadmap.md](16-roadmap.md) |
 | 23–25 | Technical Risks · Architectural Decisions · Final MVP | [17-risks-decisions-mvp.md](17-risks-decisions-mvp.md) |
 | n/a | Sources and verification register | [appendix-sources.md](appendix-sources.md) |
+| n/a | **Companion:** user-flow and interaction specification (screens, journeys, states) | [../user-flows/README.md](../user-flows/README.md) |
 
 **Labels used throughout**
 
